@@ -167,6 +167,11 @@
   .btn{display:block;width:100%;margin-top:14px;border:none;border-radius:12px;padding:13px;font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:15px;background:var(--green);color:var(--white);cursor:pointer}
   .btn2{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 14px;font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:13px;color:var(--green);cursor:pointer}
   .btn.wa{background:#2E9E5B;text-align:center;text-decoration:none;margin-top:16px}
+  .chips-t{display:flex;flex-wrap:wrap;gap:8px}
+  .chips-t button{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:9px 16px;font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:14px;color:var(--ink-soft);cursor:pointer}
+  .chips-t button.on{background:var(--green);border-color:var(--green);color:var(--white)}
+  .install{display:none;margin-top:14px;background:var(--powder-soft);border-radius:13px;padding:12px 14px;font-size:13.5px;color:var(--ink)}
+  .install button{margin-top:8px}
   .msg{font-size:13px;color:var(--green);margin-top:8px;min-height:1em}
   tr.off td{color:#A9B4AD}
   tr.off input{opacity:.4}
@@ -189,6 +194,8 @@
   <div class="eyebrow"><span class="dot"></span> APSAVET · Crianza <small>&nbsp;|&nbsp; Herramienta de campo</small></div>
   <h1>Preparación de sustituto lácteo</h1>
   <p class="lede">Elegí la concentración y cargá los terneros de cada semana. Te dice cuánto sustituto y cuánta agua cargar en cada toma.</p>
+
+  <div class="install" id="inst">Instalá la app en el celular para abrirla como una aplicación, aunque no haya señal.<br><button class="btn" id="instBtn" style="display:none">Instalar app</button><span id="instIos" style="display:none">En iPhone: tocá Compartir y después “Agregar a inicio”.</span></div>
 
   <!-- CONTROLES -->
   <div class="card">
@@ -256,6 +263,11 @@
   <!-- REGISTRAR -->
   <div class="card">
     <div class="field">
+      <div class="field-head"><label>Técnico</label></div>
+      <div class="chips-t" id="tecSeg"></div>
+      <input class="num" id="tecOtro" type="text" placeholder="Escribí tu nombre" style="font-family:Inter,sans-serif;font-size:15px;font-weight:500;margin-top:10px;display:none">
+    </div>
+    <div class="field">
       <div class="field-head"><label for="sobra">Leche que sobró (+) o faltó (−)</label><span class="hint">litros</span></div>
       <input class="num" id="sobra" type="number" inputmode="decimal" step="0.5" placeholder="0">
     </div>
@@ -269,7 +281,7 @@
     <div class="field-head"><h2>Registro semanal</h2><div class="reg-nav"><button id="wPrev" aria-label="Semana anterior">‹</button><span id="wLab"></span><button id="wNext" aria-label="Semana siguiente">›</button></div></div>
     <div class="tblwrap"><table class="pl" id="regTab"></table></div>
     <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Mandar la semana por WhatsApp</a>
-    <div class="reg-btns"><button class="btn2" id="copiar">Copiar registro</button><button class="btn2" id="csv">Descargar CSV</button></div>
+    <div class="reg-btns"><button class="btn2" id="csv">Descargar CSV</button></div>
     <p class="msg" id="regMsg"></p>
   </div>
 
@@ -365,15 +377,24 @@
   conc.addEventListener('input',plan);
   $('turnoSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;turno=b.dataset.t;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});plan();});
 
+  // ---- técnico ----
+  var TECS=['Santiago','Fabio','Nahuel','Camila','Otro'], tec=LS.get('apsa-sust-tec',''), tecO=LS.get('apsa-sust-tec-otro','');
+  TECS.forEach(function(n){var b=document.createElement('button');b.type='button';b.textContent=n;b.dataset.n=n;$('tecSeg').appendChild(b);});
+  function tecUI(){[].forEach.call($('tecSeg').children,function(b){b.classList.toggle('on',b.dataset.n===tec);});$('tecOtro').style.display=tec==='Otro'?'block':'none';$('tecOtro').value=tecO;}
+  $('tecSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;tec=b.dataset.n;LS.set('apsa-sust-tec',tec);tecUI();});
+  $('tecOtro').addEventListener('input',function(){tecO=this.value;LS.set('apsa-sust-tec-otro',tecO);});
+  var tecName=function(){return tec==='Otro'?(tecO||'').trim():tec;};
+  tecUI();
   // ---- registro semanal (semana de lunes a domingo) ----
   var lunes=function(s){var d=new Date(s+'T12:00:00');var k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return iso(d);};
   var wk=lunes($('fecha').value);
   var fmtF=function(s){var a=s.split('-');return a[2]+'/'+a[1];};
   $('guardar').onclick=function(){
     plan(); var f=$('fecha').value; if(!f){$('msg').textContent='Elegí la fecha.';return;}
+    if(!tecName()){$('msg').textContent='Elegí el técnico (o escribí tu nombre en Otro).';return;}
     var so=parseFloat(String($('sobra').value).replace(',','.')); if(isNaN(so))so=0;
     REG=REG.filter(function(r){return !(r.f===f&&r.t===turno);});
-    REG.push({f:f,t:turno,n:cur.N,L:cur.L,kg:+(cur.L*cur.c).toFixed(2),ag:+(cur.L*(1-cur.c)).toFixed(2),conc:+(cur.c*100).toFixed(1),so:so,obs:$('obs').value.trim(),det:cur.det});
+    REG.push({f:f,t:turno,n:cur.N,L:cur.L,kg:+(cur.L*cur.c).toFixed(2),ag:+(cur.L*(1-cur.c)).toFixed(2),conc:+(cur.c*100).toFixed(1),so:so,obs:$('obs').value.trim(),tec:tecName(),det:cur.det});
     REG.sort(function(a,b){return a.f<b.f?-1:a.f>b.f?1:(a.t<b.t?-1:1);});
     LS.set('apsa-sust-registro',REG);
     $('msg').textContent='Guardada la toma de la '+(turno==='M'?'mañana':'tarde')+' del '+fmtF(f)+'.';
@@ -387,7 +408,7 @@
     if(!rows.length) return s+'\nSin tomas guardadas.';
     var T={L:0,kg:0,ag:0,so:0};
     rows.forEach(function(r){T.L+=r.L;T.kg+=r.kg;T.ag+=r.ag;T.so+=r.so;
-      s+='\n'+fmtF(r.f)+' '+(r.t==='M'?'mañana':'tarde')+': '+esAR(r.n,0)+' terneros · '+esAR(r.L,0)+' L preparados ('+esAR(r.kg,1)+' kg polvo + '+esAR(r.ag,1)+' L agua)';
+      s+='\n'+fmtF(r.f)+' '+(r.t==='M'?'mañana':'tarde')+(r.tec?' ('+r.tec+')':'')+': '+esAR(r.n,0)+' terneros · '+esAR(r.L,0)+' L preparados ('+esAR(r.kg,1)+' kg polvo + '+esAR(r.ag,1)+' L agua)';
       if(r.so) s+=' · '+(r.so>0?'sobraron ':'faltaron ')+esAR(Math.abs(r.so),1)+' L';
       if(r.obs) s+=' · '+r.obs;});
     s+='\n\n*Total de la semana:* '+esAR(T.L,0)+' L preparados · '+esAR(T.kg,1)+' kg de polvo · '+esAR(T.ag,1)+' L de agua';
@@ -415,8 +436,8 @@
   $('wPrev').onclick=function(){mv(-1);};$('wNext').onclick=function(){mv(1);};
   $('fecha').addEventListener('change',function(){if(this.value){wk=lunes(this.value);reg();}});
   $('csv').onclick=function(){
-    var head=['Fecha','Turno','Concentración %','Terneros'].concat(PLAN.map(function(p){return 'Sem '+p.w;})).concat(['Litros preparado','Kg polvo','Litros agua','Sobró(+)/faltó(-) L','Observación']);
-    var lines=[head.join(';')].concat(REG.map(function(r){return [r.f.split('-').reverse().join('/'),r.t==='M'?'Mañana':'Tarde',r.conc,r.n].concat(PLAN.map(function(p){return (r.det&&r.det['s'+p.w])||0;})).concat([r.L,r.kg,r.ag,r.so,'"'+(r.obs||'').replace(/"/g,"'")+'"']).join(';').replace(/\./g,',');}));
+    var head=['Fecha','Turno','Técnico','Concentración %','Terneros'].concat(PLAN.map(function(p){return 'Sem '+p.w;})).concat(['Litros preparado','Kg polvo','Litros agua','Sobró(+)/faltó(-) L','Observación']);
+    var lines=[head.join(';')].concat(REG.map(function(r){return [r.f.split('-').reverse().join('/'),r.t==='M'?'Mañana':'Tarde','"'+(r.tec||'')+'"',r.conc,r.n].concat(PLAN.map(function(p){return (r.det&&r.det['s'+p.w])||0;})).concat([r.L,r.kg,r.ag,r.so,'"'+(r.obs||'').replace(/"/g,"'")+'"']).join(';').replace(/\./g,',');}));
     var txt='\ufeff'+lines.join('\r\n'), name='registro_sustituto.csv', msg=$('regMsg');
     try{
       var file=new File([txt],name,{type:'text/csv'});
@@ -428,17 +449,17 @@
       msg.textContent='Si no se descargó, usá "Copiar registro" y pegalo en Excel o en WhatsApp.';
     }catch(e){msg.textContent='Este navegador no permite descargar: usá "Copiar registro".';}
   };
-  $('copiar').onclick=function(){
-    var head=['Fecha','Turno','Concentración %','Terneros'].concat(PLAN.map(function(p){return 'Sem '+p.w;})).concat(['Litros preparado','Kg polvo','Litros agua','Sobró(+)/faltó(-) L','Observación']);
-    var rows=[head.join('\t')].concat(REG.map(function(r){return [r.f.split('-').reverse().join('/'),r.t==='M'?'Mañana':'Tarde',r.conc,r.n].concat(PLAN.map(function(p){return (r.det&&r.det['s'+p.w])||0;})).concat([r.L,r.kg,r.ag,r.so]).map(function(v){return String(v).replace('.',',');}).concat([r.obs||'']).join('\t');}));
-    var txt=rows.join('\n'), msg=$('regMsg');
-    var ok=function(){msg.textContent='Registro copiado: pegalo en Excel o en WhatsApp.';};
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,function(){fb();});}else fb();
-    function fb(){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(e){msg.textContent='No se pudo copiar.';}ta.remove();}
-  };
   plan(); reg();
 })();
 </script>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+(function(){var st=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(st)return;
+ var box=document.getElementById('inst'),btn=document.getElementById('instBtn'),dp=null;
+ if(/iphone|ipad/i.test(navigator.userAgent)){box.style.display='block';document.getElementById('instIos').style.display='inline';}
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;box.style.display='block';btn.style.display='block';});
+ btn.onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.finally(function(){box.style.display='none';dp=null;});};
+ window.addEventListener('appinstalled',function(){box.style.display='none';});})();
+</script>
 </body>
 </html>
