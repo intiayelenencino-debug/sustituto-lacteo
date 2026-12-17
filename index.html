@@ -280,7 +280,8 @@
   <div class="card reg">
     <div class="field-head"><h2>Registro semanal</h2><div class="reg-nav"><button id="wPrev" aria-label="Semana anterior">‹</button><span id="wLab"></span><button id="wNext" aria-label="Semana siguiente">›</button></div></div>
     <div class="tblwrap"><table class="pl" id="regTab"></table></div>
-    <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Mandar la semana por WhatsApp</a>
+    <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Mandar por WhatsApp</a>
+    <p class="hint" style="margin-top:6px">Manda todas las tomas que todavía no se enviaron, aunque sean de varias semanas. Las enviadas quedan con ✓.</p>
     <div class="reg-btns"><button class="btn2" id="csv">Descargar CSV</button></div>
     <p class="msg" id="regMsg"></p>
   </div>
@@ -401,21 +402,26 @@
     $('sobra').value='';$('obs').value='';
     wk=lunes(f); reg();
   };
-  function waText(){
-    var d0=new Date(wk+'T12:00:00'), d6=new Date(d0); d6.setDate(d6.getDate()+6);
-    var rows=REG.filter(function(r){return lunes(r.f)===wk;});
-    var s='*Registro de sustituto lácteo*\nSemana del '+fmtF(wk)+' al '+fmtF(iso(d6))+'\n';
-    if(!rows.length) return s+'\nSin tomas guardadas.';
-    var T={L:0,kg:0,ag:0,so:0};
-    rows.forEach(function(r){T.L+=r.L;T.kg+=r.kg;T.ag+=r.ag;T.so+=r.so;
-      s+='\n'+fmtF(r.f)+' '+(r.t==='M'?'mañana':'tarde')+(r.tec?' ('+r.tec+')':'')+': '+esAR(r.n,0)+' terneros · '+esAR(r.L,0)+' L preparados ('+esAR(r.kg,1)+' kg polvo + '+esAR(r.ag,1)+' L agua)';
+  function lineOf(r){var s='\n'+fmtF(r.f)+' '+(r.t==='M'?'mañana':'tarde')+(r.tec?' ('+r.tec+')':'')+': '+esAR(r.n,0)+' terneros · '+esAR(r.L,0)+' L preparados ('+esAR(r.kg,1)+' kg polvo + '+esAR(r.ag,1)+' L agua)';
       if(r.so) s+=' · '+(r.so>0?'sobraron ':'faltaron ')+esAR(Math.abs(r.so),1)+' L';
-      if(r.obs) s+=' · '+r.obs;});
-    s+='\n\n*Total de la semana:* '+esAR(T.L,0)+' L preparados · '+esAR(T.kg,1)+' kg de polvo · '+esAR(T.ag,1)+' L de agua';
-    if(T.so) s+=' · '+(T.so>0?'sobraron ':'faltaron ')+esAR(Math.abs(T.so),1)+' L';
+      if(r.obs) s+=' · '+r.obs; return s;}
+  function pend(){return REG.filter(function(r){return !r.env;});}
+  function waText(){
+    var P=pend(); var src=P.length?P:REG.filter(function(r){return lunes(r.f)===wk;});
+    var s='*Registro de sustituto lácteo*'+(P.length?'':' (reenvío)');
+    if(!src.length) return s+'\n\nSin tomas guardadas.';
+    var weeks=[];src.forEach(function(r){var w=lunes(r.f);if(weeks.indexOf(w)<0)weeks.push(w);});weeks.sort();
+    weeks.forEach(function(w){
+      var d6=new Date(w+'T12:00:00');d6.setDate(d6.getDate()+6);
+      var rr=src.filter(function(r){return lunes(r.f)===w;}),T={L:0,kg:0,ag:0,so:0};
+      s+='\n\n*Semana del '+fmtF(w)+' al '+fmtF(iso(d6))+'*';
+      rr.forEach(function(r){T.L+=r.L;T.kg+=r.kg;T.ag+=r.ag;T.so+=r.so;s+=lineOf(r);});
+      s+='\nTotal: '+esAR(T.L,0)+' L · '+esAR(T.kg,1)+' kg de polvo · '+esAR(T.ag,1)+' L de agua'+(T.so?' · '+(T.so>0?'sobraron ':'faltaron ')+esAR(Math.abs(T.so),1)+' L':'');
+    });
     return s;
   }
-  function setWa(){$('wa').href='https://wa.me/?text='+encodeURIComponent(waText());}
+  function setWa(){var n=pend().length;$('wa').textContent=n?'Mandar por WhatsApp ('+n+' tomas sin enviar)':'Reenviar esta semana por WhatsApp';$('wa').href='https://wa.me/?text='+encodeURIComponent(waText());}
+  $('wa').addEventListener('click',function(){var P=pend();if(!P.length)return;var now=Date.now();P.forEach(function(r){r.env=now;});LS.set('apsa-sust-registro',REG);setTimeout(reg,300);});
   function reg(){
     var d0=new Date(wk+'T12:00:00'), d6=new Date(d0); d6.setDate(d6.getDate()+6);
     $('wLab').textContent=fmtF(wk)+' al '+fmtF(iso(d6));
