@@ -420,7 +420,7 @@
     });
     return s;
   }
-  function setWa(){var n=pend().length;$('wa').textContent=n?'Mandar por WhatsApp ('+n+' tomas sin enviar)':'Reenviar esta semana por WhatsApp';$('wa').href='https://wa.me/?text='+encodeURIComponent(waText());}
+  function setWa(){var n=pend().length;$('wa').textContent=n?'Mandar por WhatsApp ('+n+(n===1?' toma sin enviar)':' tomas sin enviar)'):'Reenviar esta semana por WhatsApp';$('wa').href='https://wa.me/?text='+encodeURIComponent(waText());}
   $('wa').addEventListener('click',function(){var P=pend();if(!P.length)return;var now=Date.now();P.forEach(function(r){r.env=now;});LS.set('apsa-sust-registro',REG);setTimeout(reg,300);});
   function reg(){
     var d0=new Date(wk+'T12:00:00'), d6=new Date(d0); d6.setDate(d6.getDate()+6);
@@ -459,7 +459,7 @@
 })();
 </script>
 <script>
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});var rl=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(rl)return;rl=true;location.reload();});}
 (function(){var st=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(st)return;
  var box=document.getElementById('inst'),btn=document.getElementById('instBtn'),dp=null;
  if(/iphone|ipad/i.test(navigator.userAgent)){box.style.display='block';document.getElementById('instIos').style.display='inline';}
