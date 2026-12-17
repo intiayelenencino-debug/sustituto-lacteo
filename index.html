@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F5F7F2">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Preparación de sustituto lácteo · APSAVET</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mist:#EAF0E8;
+    --paper:#F5F7F2;
+    --green:#1F4D3A;
+    --green-deep:#16362A;
+    --ink:#16241D;
+    --ink-soft:#4A5A50;
+    --powder:#E0A64B;      /* sustituto / óleos */
+    --powder-soft:#F2DDB4;
+    --liquid:#8FBFD6;       /* leche o agua */
+    --liquid-soft:#DCEBF2;
+    --line:#D3DCCF;
+    --white:#FFFFFF;
+    --shadow:0 1px 2px rgba(22,54,42,.06), 0 12px 32px -12px rgba(22,54,42,.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(120% 80% at 50% -10%, var(--mist), var(--paper) 60%);
+    min-height:100dvh;
+    padding:22px 16px 40px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:520px;margin:0 auto}
+
+  /* ---- header ---- */
+  .eyebrow{
+    display:flex;align-items:center;gap:9px;
+    font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--green);margin-bottom:14px;
+  }
+  .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--powder);box-shadow:0 0 0 4px var(--powder-soft)}
+  .eyebrow small{color:var(--ink-soft);font-weight:500;letter-spacing:.08em}
+  h1{
+    font-family:"Space Grotesk",sans-serif;font-weight:700;
+    font-size:clamp(26px,7vw,34px);line-height:1.06;letter-spacing:-.02em;
+    color:var(--green-deep);margin-bottom:8px;
+  }
+  .lede{color:var(--ink-soft);font-size:14.5px;max-width:44ch}
+
+  /* ---- cards ---- */
+  .card{
+    background:var(--white);border:1px solid var(--line);border-radius:18px;
+    box-shadow:var(--shadow);padding:20px;margin-top:18px;
+  }
+  .field + .field{margin-top:22px}
+  .field-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+  label{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:15px;color:var(--ink)}
+  .hint{font-size:12px;color:var(--ink-soft)}
+
+  /* concentración big readout */
+  .conc-val{
+    font-family:"IBM Plex Mono",monospace;font-weight:600;
+    font-size:30px;color:var(--green-deep);line-height:1;
+    display:flex;align-items:baseline;gap:3px;
+  }
+  .conc-val span{font-size:16px;color:var(--powder);font-weight:600}
+
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;
+    background:linear-gradient(90deg,var(--powder) var(--fill,33%),var(--liquid-soft) var(--fill,33%));
+    outline:none;cursor:pointer;margin-top:4px;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;
+    background:var(--white);border:3px solid var(--powder);
+    box-shadow:0 2px 6px rgba(22,54,42,.25);cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:26px;height:26px;border-radius:50%;background:var(--white);
+    border:3px solid var(--powder);box-shadow:0 2px 6px rgba(22,54,42,.25);cursor:pointer;
+  }
+  .scale{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-soft);margin-top:7px}
+
+  /* cantidad + unidad */
+  .qty-row{display:flex;gap:10px}
+  .num{
+    flex:1;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:24px;
+    color:var(--green-deep);background:var(--paper);border:1px solid var(--line);
+    border-radius:12px;padding:12px 14px;width:100%;transition:border-color .15s;
+  }
+  .num:focus{outline:none;border-color:var(--powder);background:var(--white)}
+  .seg{display:inline-flex;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+  .seg button{
+    border:none;background:transparent;font-family:"Space Grotesk",sans-serif;font-weight:600;
+    font-size:14px;color:var(--ink-soft);padding:8px 14px;border-radius:9px;cursor:pointer;transition:.15s;
+  }
+  .seg button.on{background:var(--green);color:var(--white)}
+
+  .diluent .seg{width:100%}
+  .diluent .seg button{flex:1}
+  .diluent .seg button.on{background:var(--liquid);color:var(--green-deep)}
+
+  /* ---- result: barra de proporción (firma) ---- */
+  .result{background:#F4F8F1;border:1px solid var(--line);color:var(--ink)}
+  .result .cap{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:16px;font-weight:600}
+  .bar{display:flex;height:66px;border-radius:12px;overflow:hidden;background:var(--paper)}
+  .bar-seg{
+    display:flex;flex-direction:column;justify-content:center;padding:0 14px;
+    transition:width .4s cubic-bezier(.4,.9,.3,1);min-width:0;overflow:hidden;
+  }
+  .bar-seg .k{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:19px;line-height:1.1;white-space:nowrap}
+  .bar-seg .t{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;opacity:.85;white-space:nowrap}
+  .seg-sust{background:var(--powder-soft);color:#5a3d0c}
+  .seg-liq{background:var(--liquid-soft);color:#1d4a5e}
+
+  .readouts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  .ro{background:var(--white);border:1px solid var(--line);border-radius:13px;padding:14px}
+  .ro .lab{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:8px}
+  .ro .swatch{width:10px;height:10px;border-radius:3px}
+  .ro .big{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:27px;line-height:1;color:var(--green-deep)}
+  .ro .big u{text-decoration:none;font-size:15px;color:var(--ink-soft);margin-left:2px}
+  .ro .sub{font-size:12px;color:var(--ink-soft);margin-top:5px;font-family:"IBM Plex Mono",monospace}
+
+  /* ---- por litro ---- */
+  .perlitro{
+    display:flex;align-items:center;gap:12px;margin-top:16px;padding:14px 16px;
+    background:var(--paper);border:1px dashed var(--line);border-radius:13px;font-size:13.5px;color:var(--ink-soft);
+  }
+  .perlitro b{color:var(--ink);font-family:"IBM Plex Mono",monospace;font-weight:600}
+  .perlitro .ic{flex:0 0 auto;width:34px;height:34px;border-radius:9px;background:var(--liquid-soft);
+    display:flex;align-items:center;justify-content:center;font-size:18px}
+
+  .note{font-size:12px;color:var(--ink-soft);margin-top:18px;text-align:center;line-height:1.6}
+  .foot{margin-top:26px;text-align:center;font-size:11px;color:var(--ink-soft);letter-spacing:.04em}
+  .foot b{color:var(--green);font-family:"Space Grotesk",sans-serif;letter-spacing:.1em}
+
+
+  /* ---- plan por semana ---- */
+  .plan h2,.ciclo h2{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:18px;color:var(--green-deep);margin-bottom:4px}
+  .plan .hint{display:block;margin-bottom:14px}
+  table.pl{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.pl th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);font-weight:600;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+  table.pl td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+  table.pl td.r,table.pl th.r{text-align:right}
+  table.pl .wk{font-weight:600}
+  table.pl .sm{display:block;font-size:11.5px;color:var(--ink-soft);font-weight:400}
+  table.pl input{width:64px;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:16px;color:var(--green-deep);background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:6px 8px;text-align:right}
+  table.pl input:focus{outline:none;border-color:var(--powder);background:var(--white)}
+  .tomas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .toma{background:var(--liquid-soft);border-radius:13px;padding:14px}
+  .toma.tarde{background:var(--powder-soft)}
+  .toma .lab{font-size:12px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em}
+  .toma .big{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:24px;color:var(--green-deep);margin:4px 0 6px}
+  .toma .line{font-size:13px;color:var(--ink);font-family:"IBM Plex Mono",monospace}
+  .chip{display:inline-block;font-size:12.5px;line-height:1.5;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--mist);color:var(--green);margin-top:10px}
+  .ciclo .rows{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14px;margin-top:10px}
+  .ciclo .rows b{font-family:"IBM Plex Mono",monospace;color:var(--green-deep)}
+  .btn{display:block;width:100%;margin-top:14px;border:none;border-radius:12px;padding:13px;font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:15px;background:var(--green);color:var(--white);cursor:pointer}
+  .btn2{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 14px;font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:13px;color:var(--green);cursor:pointer}
+  .btn.wa{background:#2E9E5B;text-align:center;text-decoration:none;margin-top:16px}
+  .msg{font-size:13px;color:var(--green);margin-top:8px;min-height:1em}
+  tr.off td{color:#A9B4AD}
+  tr.off input{opacity:.4}
+  .reg h2{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:18px;color:var(--green-deep)}
+  .reg-nav{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-soft);white-space:nowrap}
+  .reg-nav button{border:1px solid var(--line);background:var(--paper);border-radius:8px;width:28px;height:28px;font-size:16px;cursor:pointer;color:var(--green)}
+  .tblwrap{overflow-x:auto}
+  #regTab{font-size:12.5px}
+  #regTab td,#regTab th{white-space:nowrap;padding:7px 5px}
+  #regTab tr.tot td{font-weight:700;background:var(--mist)}
+  .pos{color:#9A6A12;font-weight:600}.neg{color:#B4442E;font-weight:600}
+  .del{border:none;background:none;color:#B4442E;cursor:pointer;font-size:15px}
+  .reg-btns{margin-top:12px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow"><span class="dot"></span> APSAVET · Crianza <small>&nbsp;|&nbsp; Herramienta de campo</small></div>
+  <h1>Preparación de sustituto lácteo</h1>
+  <p class="lede">Elegí la concentración y cargá los terneros de cada semana. Te dice cuánto sustituto y cuánta agua cargar en cada toma.</p>
+
+  <!-- CONTROLES -->
+  <div class="card">
+    <div class="field">
+      <div class="field-head">
+        <label>Concentración de sustituto</label>
+        <div class="conc-val" id="concVal">10,0<span>%</span></div>
+      </div>
+      <input type="range" id="conc" min="0" max="30" step="0.5" value="10">
+      <div class="scale"><span>0%</span><span>15%</span><span>30%</span></div>
+    </div>
+  </div>
+
+  <!-- PLAN POR SEMANA -->
+  <div class="card plan">
+    <h2>Toma según el plan</h2>
+    <span class="hint">Elegí el día y el turno, y cargá cuántos terneros hay en cada semana de vida. </span>
+    <div class="qty-row" style="margin-bottom:14px">
+      <input class="num" id="fecha" type="date" style="font-size:17px">
+      <div class="seg" id="turnoSeg"><button data-t="M" class="on">Mañana</button><button data-t="T">Tarde</button></div>
+    </div>
+    <table class="pl">
+      <thead><tr><th>Semana</th><th class="r">L por toma</th><th class="r">Terneros</th><th class="r">Litros</th></tr></thead>
+      <tbody id="planBody"></tbody>
+    </table>
+    <div class="tomas" style="grid-template-columns:1fr">
+      <div class="toma"><div class="lab" id="tLab">Toma de la mañana</div><div class="big" id="tL">0 L</div><div class="line" id="tN">0 terneros</div></div>
+    </div>
+  </div>
+
+  <!-- RESULTADO -->
+  <div class="card result">
+    <div class="cap" id="mixCap">Cómo queda la mezcla de la toma</div>
+    <div class="bar">
+      <div class="bar-seg seg-sust" id="segSust" style="width:10%">
+        <div class="k" id="barSust">10 kg</div>
+        <div class="t">Sustituto</div>
+      </div>
+      <div class="bar-seg seg-liq" id="segLiq" style="width:90%">
+        <div class="k" id="barLiq">90 L</div>
+        <div class="t" id="barLiqT">Agua</div>
+      </div>
+    </div>
+
+    <div class="readouts">
+      <div class="ro">
+        <div class="lab"><span class="swatch" style="background:var(--powder)"></span>Sustituto</div>
+        <div class="big" id="outSust">10,0<u>kg</u></div>
+        <div class="sub" id="outSustG">10.000 g</div>
+      </div>
+      <div class="ro">
+        <div class="lab"><span class="swatch" style="background:var(--liquid)"></span><span id="outLiqLab">Agua</span></div>
+        <div class="big" id="outLiq">90,0<u>L</u></div>
+        <div class="sub" id="outLiqSub">a agregar</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="perlitro">
+    <div class="ic">💧</div>
+    <div>Por cada <b>1 litro</b> de preparado: <b id="plSust">100 g</b> de sustituto + <b id="plLiq">900 ml</b> de <span id="plLiqLab">agua</span>.</div>
+  </div>
+
+
+  <!-- REGISTRAR -->
+  <div class="card">
+    <div class="field">
+      <div class="field-head"><label for="sobra">Leche que sobró (+) o faltó (−)</label><span class="hint">litros</span></div>
+      <input class="num" id="sobra" type="number" inputmode="decimal" step="0.5" placeholder="0">
+    </div>
+    <input class="num" id="obs" type="text" placeholder="Observación (opcional)" style="font-family:Inter,sans-serif;font-size:15px;font-weight:500;margin-top:10px">
+    <button class="btn" id="guardar">Guardar toma en el registro</button>
+    <p class="msg" id="msg"></p>
+  </div>
+
+  <!-- REGISTRO -->
+  <div class="card reg">
+    <div class="field-head"><h2>Registro semanal</h2><div class="reg-nav"><button id="wPrev" aria-label="Semana anterior">‹</button><span id="wLab"></span><button id="wNext" aria-label="Semana siguiente">›</button></div></div>
+    <div class="tblwrap"><table class="pl" id="regTab"></table></div>
+    <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Mandar la semana por WhatsApp</a>
+    <div class="reg-btns"><button class="btn2" id="copiar">Copiar registro</button><button class="btn2" id="csv">Descargar CSV</button></div>
+    <p class="msg" id="regMsg"></p>
+  </div>
+
+  <!-- CICLO POR TERNERO -->
+  <div class="card ciclo">
+    <h2>Consumo por ternero en toda la guachera</h2>
+    <div class="rows">
+      <span>Días con sustituto</span><b id="cDias">63</b>
+      <span>Litros de preparado</span><b id="cL">406 L</b>
+      <span>Sustituto en polvo</span><b id="cKg">40,6 kg</b>
+    </div>
+    <p class="note" style="text-align:left;margin-top:12px">Semana 9: solo balanceado y agua · semana 10: largada.</p>
+  </div>
+
+  <p class="note">Se asume 1&nbsp;L ≈ 1&nbsp;kg para el cálculo. La concentración es en peso sobre el total del preparado (sustituto + líquido).</p>
+
+  <div class="foot"><b>APSAVET</b> · Asesoramiento en Producción y Salud Animal</div>
+</div>
+
+<script>
+(function(){
+  var conc=document.getElementById('conc');
+  var unit='L', dilu='Agua', cur={L:0};
+
+  var esAR=function(n,dec){return n.toLocaleString('es-AR',{minimumFractionDigits:dec,maximumFractionDigits:dec});};
+
+  function calc(){
+    var c=parseFloat(conc.value)||0;
+    var total=cur.L||0;
+    var sust=total*c/100;         // kg de sustituto
+    var liq=total-sust;           // L / kg de líquido
+
+    // slider fill + readout concentración
+    conc.style.setProperty('--fill',(c/30*100)+'%');
+    document.getElementById('concVal').innerHTML=esAR(c,1)+'<span>%</span>';
+
+    // barra de proporción
+    var pS=Math.max(c,0), pL=Math.max(100-c,0);
+    document.getElementById('segSust').style.width=pS+'%';
+    document.getElementById('segLiq').style.width=pL+'%';
+    document.getElementById('barSust').textContent=esAR(sust,sust<10?1:0)+' kg';
+    document.getElementById('barLiq').textContent=esAR(liq,liq<10?1:0)+' '+unit;
+    document.getElementById('barLiqT').textContent=dilu;
+    // ocultar texto si el segmento es muy chico
+    document.getElementById('segSust').style.opacity = pS<7?0.9:1;
+
+    // readouts grandes
+    document.getElementById('outSust').innerHTML=esAR(sust,1)+'<u>kg</u>';
+    document.getElementById('outSustG').textContent=esAR(sust*1000,0)+' g';
+    document.getElementById('outLiq').innerHTML=esAR(liq,1)+'<u>'+unit+'</u>';
+    document.getElementById('outLiqLab').textContent=dilu;
+    document.getElementById('outLiqSub').textContent='a agregar';
+
+    // por litro
+    document.getElementById('plSust').textContent=esAR(c*10,0)+' g';
+    document.getElementById('plLiq').textContent=esAR((100-c)*10,0)+' ml';
+    document.getElementById('plLiqLab').textContent=dilu.toLowerCase();
+  }
+
+  conc.addEventListener('input',calc);
+
+  calc();
+
+  // ---- plan por semana ----
+  var PLAN=[{w:0,l:3,t:2},{w:1,l:3,t:2},{w:2,l:3,t:2},{w:3,l:4,t:2},{w:4,l:4,t:2},{w:5,l:4,t:2},{w:6,l:4,t:2},{w:7,l:3,t:2},{w:8,l:2,t:1}];
+  var LS={get:function(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+  var counts=LS.get('apsa-sust-terneros',{}), REG=LS.get('apsa-sust-registro',[]), turno='M';
+  var $=function(id){return document.getElementById(id);};
+  var hoy=new Date(), iso=function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+  $('fecha').value=iso(hoy);
+  var body=$('planBody');
+  PLAN.forEach(function(p){
+    var tr=document.createElement('tr');tr.id='row'+p.w;
+    tr.innerHTML='<td class="wk">Semana '+p.w+'<span class="sm">'+(p.t===2?'mañana y tarde':'solo mañana')+'</span></td><td class="r">'+p.l+' L</td><td class="r"><input type="number" inputmode="numeric" min="0" step="1" data-w="'+p.w+'" value="'+(counts[p.w]||'')+'" placeholder="0" aria-label="Terneros semana '+p.w+'"></td><td class="r" id="lt'+p.w+'">0</td>';
+    body.appendChild(tr);
+  });
+  function plan(){
+    var c=(parseFloat(conc.value)||0)/100, L=0, N=0, det={};
+    PLAN.forEach(function(p){
+      var inp=body.querySelector('input[data-w="'+p.w+'"]'), n=Math.max(0,parseFloat(inp.value)||0); counts[p.w]=n||'';
+      var toma=turno==='M'||p.t===2; var row=$('row'+p.w); row.classList.toggle('off',!toma); inp.disabled=!toma;
+      var l=toma?n*p.l:0; $('lt'+p.w).textContent=toma?esAR(l,0):'no toma';
+      if(toma){L+=l;N+=n;} det['s'+p.w]=toma?n:0;
+    });
+    LS.set('apsa-sust-terneros',counts);
+    $('tLab').textContent=turno==='M'?'Toma de la mañana':'Toma de la tarde';
+    $('tL').textContent=esAR(L,0)+' L';
+    $('tN').textContent=esAR(N,0)+' terneros';
+        cur={L:L,N:N,c:c,det:det}; calc(); $('mixCap').textContent='Cómo queda la mezcla de la toma de la '+(turno==='M'?'mañana':'tarde')+' ('+esAR(L,0)+' L)';
+    var CL=0,CD=0;PLAN.forEach(function(p){CD+=7;CL+=7*p.l*p.t;});$('cDias').textContent=CD;$('cL').textContent=esAR(CL,0)+' L';$('cKg').textContent=esAR(CL*c,1)+' kg';
+  }
+  body.addEventListener('input',plan);
+  conc.addEventListener('input',plan);
+  $('turnoSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;turno=b.dataset.t;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});plan();});
+
+  // ---- registro semanal (semana de lunes a domingo) ----
+  var lunes=function(s){var d=new Date(s+'T12:00:00');var k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return iso(d);};
+  var wk=lunes($('fecha').value);
+  var fmtF=function(s){var a=s.split('-');return a[2]+'/'+a[1];};
+  $('guardar').onclick=function(){
+    plan(); var f=$('fecha').value; if(!f){$('msg').textContent='Elegí la fecha.';return;}
+    var so=parseFloat(String($('sobra').value).replace(',','.')); if(isNaN(so))so=0;
+    REG=REG.filter(function(r){return !(r.f===f&&r.t===turno);});
+    REG.push({f:f,t:turno,n:cur.N,L:cur.L,kg:+(cur.L*cur.c).toFixed(2),ag:+(cur.L*(1-cur.c)).toFixed(2),conc:+(cur.c*100).toFixed(1),so:so,obs:$('obs').value.trim(),det:cur.det});
+    REG.sort(function(a,b){return a.f<b.f?-1:a.f>b.f?1:(a.t<b.t?-1:1);});
+    LS.set('apsa-sust-registro',REG);
+    $('msg').textContent='Guardada la toma de la '+(turno==='M'?'mañana':'tarde')+' del '+fmtF(f)+'.';
+    $('sobra').value='';$('obs').value='';
+    wk=lunes(f); reg();
+  };
+  function waText(){
+    var d0=new Date(wk+'T12:00:00'), d6=new Date(d0); d6.setDate(d6.getDate()+6);
+    var rows=REG.filter(function(r){return lunes(r.f)===wk;});
+    var s='*Registro de sustituto lácteo*\nSemana del '+fmtF(wk)+' al '+fmtF(iso(d6))+'\n';
+    if(!rows.length) return s+'\nSin tomas guardadas.';
+    var T={L:0,kg:0,ag:0,so:0};
+    rows.forEach(function(r){T.L+=r.L;T.kg+=r.kg;T.ag+=r.ag;T.so+=r.so;
+      s+='\n'+fmtF(r.f)+' '+(r.t==='M'?'mañana':'tarde')+': '+esAR(r.n,0)+' terneros · '+esAR(r.L,0)+' L preparados ('+esAR(r.kg,1)+' kg polvo + '+esAR(r.ag,1)+' L agua)';
+      if(r.so) s+=' · '+(r.so>0?'sobraron ':'faltaron ')+esAR(Math.abs(r.so),1)+' L';
+      if(r.obs) s+=' · '+r.obs;});
+    s+='\n\n*Total de la semana:* '+esAR(T.L,0)+' L preparados · '+esAR(T.kg,1)+' kg de polvo · '+esAR(T.ag,1)+' L de agua';
+    if(T.so) s+=' · '+(T.so>0?'sobraron ':'faltaron ')+esAR(Math.abs(T.so),1)+' L';
+    return s;
+  }
+  function setWa(){$('wa').href='https://wa.me/?text='+encodeURIComponent(waText());}
+  function reg(){
+    var d0=new Date(wk+'T12:00:00'), d6=new Date(d0); d6.setDate(d6.getDate()+6);
+    $('wLab').textContent=fmtF(wk)+' al '+fmtF(iso(d6));
+    var rows=REG.filter(function(r){return lunes(r.f)===wk;});
+    var h='<thead><tr><th>Día</th><th>Turno</th><th class="r">Preparado</th><th class="r">Sobró / faltó</th><th class="r">Polvo</th><th class="r">Agua</th><th class="r">Terneros</th><th></th></tr></thead><tbody>';
+    if(!rows.length) h+='<tr><td colspan="8" style="color:var(--ink-soft)">Sin tomas guardadas esta semana.</td></tr>';
+    var T={n:0,L:0,kg:0,ag:0,so:0};
+    rows.forEach(function(r){
+      T.L+=r.L;T.kg+=r.kg;T.ag+=r.ag;T.so+=r.so;
+      var sc=r.so>0?'pos':r.so<0?'neg':'';
+      h+='<tr><td>'+fmtF(r.f)+'</td><td>'+(r.t==='M'?'Mañana':'Tarde')+'</td><td class="r">'+esAR(r.n,0)+'</td><td class="r">'+esAR(r.L,0)+' L</td><td class="r">'+esAR(r.kg,1)+' kg</td><td class="r">'+esAR(r.ag,1)+' L</td><td class="r '+sc+'">'+(r.so>0?'+':'')+esAR(r.so,1)+' L</td><td><button class="del" data-f="'+r.f+'" data-t="'+r.t+'" title="Borrar">×</button></td></tr>'+(r.obs?'<tr><td></td><td colspan="7" style="color:var(--ink-soft);font-size:12px">'+r.obs.replace(/[<>&]/g,'')+'</td></tr>':'');
+    });
+    if(rows.length){var sc=T.so>0?'pos':T.so<0?'neg':'';h+='<tr class="tot"><td colspan="2">Total semana</td><td class="r">'+esAR(T.L,0)+' L</td><td class="r '+sc+'">'+(T.so>0?'+':'')+esAR(T.so,1)+' L</td><td class="r">'+esAR(T.kg,1)+' kg</td><td class="r">'+esAR(T.ag,1)+' L</td><td></td><td></td></tr>';}
+    $('regTab').innerHTML=h+'</tbody>'; setWa();
+    [].forEach.call($('regTab').querySelectorAll('.del'),function(b){b.onclick=function(){if(!confirm('¿Borrar la toma del '+fmtF(b.dataset.f)+'?'))return;REG=REG.filter(function(r){return !(r.f===b.dataset.f&&r.t===b.dataset.t);});LS.set('apsa-sust-registro',REG);reg();};});
+  }
+  var mv=function(n){var d=new Date(wk+'T12:00:00');d.setDate(d.getDate()+7*n);wk=iso(d);reg();};
+  $('wPrev').onclick=function(){mv(-1);};$('wNext').onclick=function(){mv(1);};
+  $('fecha').addEventListener('change',function(){if(this.value){wk=lunes(this.value);reg();}});
+  $('csv').onclick=function(){
+    var head=['Fecha','Turno','Concentración %','Terneros'].concat(PLAN.map(function(p){return 'Sem '+p.w;})).concat(['Litros preparado','Kg polvo','Litros agua','Sobró(+)/faltó(-) L','Observación']);
+    var lines=[head.join(';')].concat(REG.map(function(r){return [r.f.split('-').reverse().join('/'),r.t==='M'?'Mañana':'Tarde',r.conc,r.n].concat(PLAN.map(function(p){return (r.det&&r.det['s'+p.w])||0;})).concat([r.L,r.kg,r.ag,r.so,'"'+(r.obs||'').replace(/"/g,"'")+'"']).join(';').replace(/\./g,',');}));
+    var txt='\ufeff'+lines.join('\r\n'), name='registro_sustituto.csv', msg=$('regMsg');
+    try{
+      var file=new File([txt],name,{type:'text/csv'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Registro de sustituto'}).catch(function(){});return;}
+    }catch(e){}
+    try{
+      var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(txt);a.download=name;a.style.display='none';
+      document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},500);
+      msg.textContent='Si no se descargó, usá "Copiar registro" y pegalo en Excel o en WhatsApp.';
+    }catch(e){msg.textContent='Este navegador no permite descargar: usá "Copiar registro".';}
+  };
+  $('copiar').onclick=function(){
+    var head=['Fecha','Turno','Concentración %','Terneros'].concat(PLAN.map(function(p){return 'Sem '+p.w;})).concat(['Litros preparado','Kg polvo','Litros agua','Sobró(+)/faltó(-) L','Observación']);
+    var rows=[head.join('\t')].concat(REG.map(function(r){return [r.f.split('-').reverse().join('/'),r.t==='M'?'Mañana':'Tarde',r.conc,r.n].concat(PLAN.map(function(p){return (r.det&&r.det['s'+p.w])||0;})).concat([r.L,r.kg,r.ag,r.so]).map(function(v){return String(v).replace('.',',');}).concat([r.obs||'']).join('\t');}));
+    var txt=rows.join('\n'), msg=$('regMsg');
+    var ok=function(){msg.textContent='Registro copiado: pegalo en Excel o en WhatsApp.';};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,function(){fb();});}else fb();
+    function fb(){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(e){msg.textContent='No se pudo copiar.';}ta.remove();}
+  };
+  plan(); reg();
+})();
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
+</body>
+</html>
